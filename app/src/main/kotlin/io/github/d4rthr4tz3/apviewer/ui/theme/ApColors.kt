@@ -2,7 +2,11 @@ package io.github.d4rthr4tz3.apviewer.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-/** Color tokens of the design, see docs/product/design.md. */
+/**
+ * Color tokens of the design, see docs/product/design.md. They feed the color scheme in
+ * [ApViewerTheme]; screens read surfaces, outlines and errors from `MaterialTheme.colorScheme`.
+ * Only [TextTertiary] and [Warning] have no Material role and are used directly.
+ */
 object ApColors {
     val Background = Color(0xFF141414)
     val Surface = Color(0xFF1E1E1E)

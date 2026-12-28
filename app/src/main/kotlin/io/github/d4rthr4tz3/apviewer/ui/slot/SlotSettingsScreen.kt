@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,6 +18,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -43,8 +45,8 @@ import io.github.d4rthr4tz3.apviewer.protocol.store.SavedSlot
 import io.github.d4rthr4tz3.apviewer.protocol.store.SlotNotifications
 import io.github.d4rthr4tz3.apviewer.ui.components.ApIconButton
 import io.github.d4rthr4tz3.apviewer.ui.components.LabeledTextField
+import io.github.d4rthr4tz3.apviewer.ui.components.PanelCard
 import io.github.d4rthr4tz3.apviewer.ui.components.PlainButton
-import io.github.d4rthr4tz3.apviewer.ui.components.RadioDot
 import io.github.d4rthr4tz3.apviewer.ui.components.ScreenHeader
 import io.github.d4rthr4tz3.apviewer.ui.components.SecondaryButton
 import io.github.d4rthr4tz3.apviewer.ui.components.SectionTitle
@@ -90,18 +92,18 @@ fun SlotSettingsScreen(viewModel: MultiworldEditViewModel, slotIndex: Int, onBac
                 onDisconnect = viewModel::disconnect,
             )
             AccessSection(slot = slot, onEdit = edit)
-            HorizontalDivider(color = ApColors.Divider)
+            HorizontalDivider()
             NotificationSection(
                 notifications = slot.notifications,
                 onChange = { notifications -> edit { it.copy(notifications = notifications) } },
             )
-            HorizontalDivider(color = ApColors.Divider)
+            HorizontalDivider()
             SyncSection(live = live, onCountFromNow = { viewModel.countFromNow(slot.name) })
-            HorizontalDivider(color = ApColors.Divider)
+            HorizontalDivider()
             PlainButton(
                 text = stringResource(R.string.slot_remove),
                 onClick = { confirmRemove = true },
-                color = ApColors.Error,
+                color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 40.dp),
             )
         }
@@ -125,48 +127,50 @@ fun SlotSettingsScreen(viewModel: MultiworldEditViewModel, slotIndex: Int, onBac
 private fun ConnectionCard(live: LiveSlot?, onConnect: () -> Unit, onDisconnect: () -> Unit) {
     val connected = live?.state is SlotState.Connected
     val failed = live?.state is SlotState.Failed
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp)
-            .background(ApColors.Surface, MaterialTheme.shapes.medium)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = stringResource(
-                    when (live?.state) {
-                        is SlotState.Connected -> R.string.slot_connected
+    val scheme = MaterialTheme.colorScheme
+    PanelCard(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = stringResource(
+                        when (live?.state) {
+                            is SlotState.Connected -> R.string.slot_connected
 
-                        is SlotState.Connecting,
-                        is SlotState.Reconnecting,
-                        -> R.string.status_connecting
+                            is SlotState.Connecting,
+                            is SlotState.Reconnecting,
+                            -> R.string.status_connecting
 
-                        is SlotState.Failed -> R.string.status_failed
+                            is SlotState.Failed -> R.string.status_failed
 
-                        SlotState.Offline -> R.string.status_offline
+                            SlotState.Offline -> R.string.status_offline
 
-                        else -> R.string.status_disconnected
-                    },
-                ),
-                style = MaterialTheme.typography.titleSmall,
-                color = if (failed) ApColors.Error else ApColors.TextPrimary,
-            )
-            Text(
-                text = stringResource(R.string.slot_connected_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = ApColors.TextSecondary,
-            )
-        }
-        if (connected) {
-            SecondaryButton(
-                text = stringResource(R.string.action_disconnect),
-                onClick = onDisconnect,
-            )
-        } else {
-            SecondaryButton(text = stringResource(R.string.action_connect), onClick = onConnect)
+                            else -> R.string.status_disconnected
+                        },
+                    ),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (failed) scheme.error else scheme.onSurface,
+                )
+                Text(
+                    text = stringResource(R.string.slot_connected_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = scheme.onSurfaceVariant,
+                )
+            }
+            if (connected) {
+                SecondaryButton(
+                    text = stringResource(R.string.action_disconnect),
+                    onClick = onDisconnect,
+                )
+            } else {
+                SecondaryButton(text = stringResource(R.string.action_connect), onClick = onConnect)
+            }
         }
     }
 }
@@ -204,12 +208,8 @@ private fun NotificationSection(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SectionTitle(stringResource(R.string.slot_notifications))
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(ApColors.Surface, MaterialTheme.shapes.medium)
-                .padding(vertical = 4.dp),
-        ) {
+        PanelCard(modifier = Modifier.fillMaxWidth()) {
+            Spacer(modifier = Modifier.height(4.dp))
             val modes = listOf(
                 NotifyMode.OFF to stringResource(R.string.notify_off),
                 NotifyMode.SILENT to stringResource(R.string.notify_silent),
@@ -236,7 +236,7 @@ private fun NotificationSection(
                 }
             }
             ItemClass.entries.forEach { itemClass ->
-                HorizontalDivider(color = ApColors.Divider)
+                HorizontalDivider()
                 val className = itemClassLabel(itemClass)
                 Row(
                     modifier = Modifier
@@ -253,7 +253,7 @@ private fun NotificationSection(
                         Text(
                             text = className,
                             style = MaterialTheme.typography.labelLarge,
-                            color = ApColors.TextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     modes.forEach { (mode, label) ->
@@ -270,11 +270,12 @@ private fun NotificationSection(
                                 ),
                             contentAlignment = Alignment.Center,
                         ) {
-                            RadioDot(selected = selected)
+                            RadioButton(selected = selected, onClick = null)
                         }
                     }
                 }
             }
+            Spacer(modifier = Modifier.height(4.dp))
         }
         Column {
             SwitchRow(
@@ -327,7 +328,11 @@ private fun SyncSection(live: LiveSlot?, onCountFromNow: () -> Unit) {
                 append(suffix)
             }
         }
-        Text(text = text, style = MaterialTheme.typography.bodyMedium, color = ApColors.TextPrimary)
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
         SecondaryButton(
             text = stringResource(R.string.slot_count_from_now),
             onClick = onCountFromNow,

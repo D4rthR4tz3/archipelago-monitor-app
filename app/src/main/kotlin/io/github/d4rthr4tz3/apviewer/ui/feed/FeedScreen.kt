@@ -1,5 +1,6 @@
 package io.github.d4rthr4tz3.apviewer.ui.feed
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,15 +25,19 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -80,7 +85,10 @@ import io.github.d4rthr4tz3.apviewer.protocol.session.MultiworldStatus
 import io.github.d4rthr4tz3.apviewer.protocol.store.FeedLayout
 import io.github.d4rthr4tz3.apviewer.protocol.store.ItemClass
 import io.github.d4rthr4tz3.apviewer.ui.components.ApIconButton
+import io.github.d4rthr4tz3.apviewer.ui.components.ApSelect
 import io.github.d4rthr4tz3.apviewer.ui.components.ApTextField
+import io.github.d4rthr4tz3.apviewer.ui.components.ControlHeight
+import io.github.d4rthr4tz3.apviewer.ui.components.PanelCard
 import io.github.d4rthr4tz3.apviewer.ui.components.PlainButton
 import io.github.d4rthr4tz3.apviewer.ui.components.PrimaryButton
 import io.github.d4rthr4tz3.apviewer.ui.components.ScreenHeader
@@ -240,7 +248,13 @@ private fun FeedColumn(
             } else {
                 statusWithSlots(status, state.slotNames.size)
             },
-            subtitleColor = if (failed != null) ApColors.Error else ApColors.TextSecondary,
+            subtitleColor = if (failed !=
+                null
+            ) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
             navigation = {
                 ApIconButton(
                     icon = R.drawable.ic_arrow_back,
@@ -325,7 +339,7 @@ private fun FeedColumn(
                 if ((tab != MultiworldTab.FEED || failed == null) &&
                     (tab == MultiworldTab.FEED || !connected)
                 ) {
-                    HorizontalDivider(color = ApColors.Divider)
+                    HorizontalDivider()
                     when {
                         connected -> SayBar(
                             slotNames = state.slotNames,
@@ -358,8 +372,8 @@ private fun ConnectingPanel(
     ) {
         CircularProgressIndicator(
             modifier = Modifier.size(32.dp),
-            color = ApColors.TextPrimary,
-            trackColor = ApColors.InputBorder,
+            color = MaterialTheme.colorScheme.onSurface,
+            trackColor = MaterialTheme.colorScheme.outline,
             strokeWidth = 3.dp,
         )
         Column(
@@ -371,14 +385,14 @@ private fun ConnectingPanel(
                 text = stringResource(R.string.feed_connecting_to, address),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                color = ApColors.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
             )
             if (slotNames.isNotEmpty()) {
                 Text(
                     text = joinWithAnd(slotNames),
                     style = MaterialTheme.typography.bodySmall,
-                    color = ApColors.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
             }
@@ -407,7 +421,7 @@ private fun ConnectingBar(onCancel: () -> Unit) {
             text = stringResource(R.string.feed_connecting_hint),
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall,
-            color = ApColors.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         SecondaryButton(text = stringResource(R.string.action_cancel), onClick = onCancel)
     }
@@ -420,50 +434,53 @@ private fun FailureCard(
     onEdit: () -> Unit,
     onConnect: () -> Unit,
 ) {
-    Column(
+    // The one panel with an outline: it reports a problem, so it is drawn in the error tone.
+    PanelCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)
-            .background(ApColors.Surface, MaterialTheme.shapes.medium)
-            .border(1.dp, ApColors.ErrorBorder, MaterialTheme.shapes.medium)
-            .semantics { liveRegion = LiveRegionMode.Assertive }
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .semantics { liveRegion = LiveRegionMode.Assertive },
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.errorContainer),
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Icon(
-                painter = painterResource(R.drawable.ic_error),
-                contentDescription = null,
-                tint = ApColors.Error,
-                modifier = Modifier.size(20.dp),
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = failureHeadline(failure.reason),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Medium,
-                    color = ApColors.TextPrimary,
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_error),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(20.dp),
                 )
-                Text(
-                    text = failureAdvice(failure),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ApColors.TextSecondary,
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(
+                        text = failureHeadline(failure.reason),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = failureAdvice(failure),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                SecondaryButton(
+                    text = stringResource(R.string.feed_multiworld_settings),
+                    onClick = onEdit,
+                    modifier = Modifier.height(40.dp),
+                )
+                PrimaryButton(
+                    text = stringResource(R.string.action_reconnect),
+                    onClick = onConnect,
                 )
             }
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-        ) {
-            SecondaryButton(
-                text = stringResource(R.string.feed_multiworld_settings),
-                onClick = onEdit,
-                modifier = Modifier.height(40.dp),
-            )
-            PrimaryButton(
-                text = stringResource(R.string.action_reconnect),
-                onClick = onConnect,
-            )
         }
     }
 }
@@ -483,12 +500,15 @@ private fun Tabs(
         MultiworldTab.HINTS to stringResource(R.string.tab_hints),
         MultiworldTab.ITEMS to stringResource(R.string.tab_items),
     )
+    val scheme = MaterialTheme.colorScheme
+    val dividerColor = scheme.outlineVariant
+    val indicatorColor = scheme.onSurface
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .drawBehind {
                 drawLine(
-                    ApColors.Divider,
+                    dividerColor,
                     Offset(0f, size.height - 0.5f),
                     Offset(size.width, size.height - 0.5f),
                     strokeWidth = 1.dp.toPx(),
@@ -502,7 +522,7 @@ private fun Tabs(
                 }
                 val indicatorHeight = 2.dp.toPx()
                 drawRect(
-                    ApColors.TextPrimary,
+                    indicatorColor,
                     topLeft = Offset(start, size.height - indicatorHeight),
                     size = Size(tabWidth, indicatorHeight),
                 )
@@ -523,14 +543,14 @@ private fun Tabs(
                     text = label,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                    color = if (isSelected) ApColors.TextPrimary else ApColors.TextSecondary,
+                    color = if (isSelected) scheme.onSurface else scheme.onSurfaceVariant,
                 )
                 badges[tab]?.let { badge ->
                     Text(
                         text = badge,
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Medium,
-                        color = ApColors.TextSecondary,
+                        color = scheme.onSurfaceVariant,
                     )
                 }
             }
@@ -568,19 +588,20 @@ private fun FilterBar(
 /** Opens the item type filter; lighter while the filter hides a type. */
 @Composable
 fun ItemFilterButton(active: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
     IconButton(
         onClick = onClick,
         modifier = modifier
-            .size(40.dp)
+            .size(ControlHeight)
             .background(
-                if (active) ApColors.SegmentActive else ApColors.Surface,
+                if (active) scheme.surfaceContainerHighest else scheme.surfaceContainer,
                 MaterialTheme.shapes.small,
             ),
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_filter_list),
             contentDescription = stringResource(R.string.filter_item_types),
-            tint = ApColors.TextPrimary,
+            tint = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.size(20.dp),
         )
     }
@@ -614,7 +635,7 @@ private fun FeedList(state: FeedState, modifier: Modifier = Modifier) {
 
                 // Divided like the rows of the Hints and Items tabs.
                 FeedLayout.STRUCTURED -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (index > 0) HorizontalDivider(color = ApColors.Divider)
+                    if (index > 0) HorizontalDivider()
                     StructuredFeedRow(entry)
                 }
             }
@@ -639,80 +660,42 @@ private fun SayBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (slotNames.size > 1 && sendAs != null) {
-            SlotPicker(slotNames = slotNames, selected = sendAs, onSelect = onSendAsChange)
+            ApSelect(
+                selectedLabel = sendAs,
+                options = slotNames,
+                onSelect = onSendAsChange,
+                optionContent = { Text(it) },
+                modifier = Modifier.width(112.dp),
+                textStyle = MaterialTheme.typography.labelMedium,
+                onClickLabel = stringResource(R.string.say_as, sendAs),
+            )
         }
         ApTextField(
             value = text,
             onValueChange = { text = it },
             modifier = Modifier.weight(1f),
+            label = stringResource(R.string.say_placeholder),
             placeholder = stringResource(R.string.say_placeholder),
-            height = 44.dp,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
             keyboardActions = KeyboardActions(onSend = { send() }),
         )
-        IconButton(
+        FilledIconButton(
             onClick = send,
+            modifier = Modifier.size(ControlHeight),
             enabled = text.isNotBlank(),
-            modifier = Modifier
-                .size(44.dp)
-                .background(
-                    if (text.isNotBlank()) ApColors.TextPrimary else ApColors.SegmentActive,
-                    MaterialTheme.shapes.small,
-                ),
+            shape = MaterialTheme.shapes.small,
+            colors = IconButtonDefaults.filledIconButtonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                disabledContentColor = ApColors.TextTertiary,
+            ),
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_send),
                 contentDescription = stringResource(R.string.say_send),
-                tint = if (text.isNotBlank()) ApColors.Background else ApColors.TextTertiary,
                 modifier = Modifier.size(20.dp),
             )
-        }
-    }
-}
-
-@Composable
-private fun SlotPicker(slotNames: List<String>, selected: String, onSelect: (String) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    val label = stringResource(R.string.say_as, selected)
-    Box {
-        Row(
-            modifier = Modifier
-                .width(112.dp)
-                .height(44.dp)
-                .background(ApColors.Surface, MaterialTheme.shapes.small)
-                .border(1.dp, ApColors.InputBorder, MaterialTheme.shapes.small)
-                .clickable(role = Role.DropdownList, onClickLabel = label) { expanded = true }
-                .padding(start = 8.dp, end = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = selected,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.labelMedium,
-                color = ApColors.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_drop_down),
-                contentDescription = null,
-                tint = ApColors.TextSecondary,
-            )
-        }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            containerColor = ApColors.Surface,
-        ) {
-            slotNames.forEach { name ->
-                DropdownMenuItem(
-                    text = { Text(name, color = ApColors.TextPrimary) },
-                    onClick = {
-                        onSelect(name)
-                        expanded = false
-                    },
-                )
-            }
         }
     }
 }
@@ -731,9 +714,9 @@ private fun ConnectBar(status: MultiworldStatus, onConnect: () -> Unit) {
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.bodySmall,
             color = when (status) {
-                is MultiworldStatus.Failed -> ApColors.Error
+                is MultiworldStatus.Failed -> MaterialTheme.colorScheme.error
                 is MultiworldStatus.Reconnecting, MultiworldStatus.Offline -> ApColors.Warning
-                else -> ApColors.TextSecondary
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
             },
         )
         when (status) {
@@ -759,12 +742,9 @@ private fun ItemFilterSheet(
     onChange: (Set<ItemClass>) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = ApColors.Surface,
-        contentColor = ApColors.TextPrimary,
-    ) {
-        Column(modifier = Modifier.padding(bottom = 24.dp)) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        // Scrolls so the last row stays reachable in landscape.
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(
                     start = 16.dp,
@@ -791,7 +771,6 @@ private fun ItemFilterSheet(
                     onCheckedChange = { on ->
                         onChange(if (on) selected + itemClass else selected - itemClass)
                     },
-                    modifier = Modifier.heightIn(min = 56.dp),
                     leading = { ItemClassMark(itemClass) },
                     labelColor = style.color,
                     labelWeight = style.weight,

@@ -17,7 +17,9 @@ Read and follow these before writing code or committing:
 ## Product
 
 - [Brief](docs/product/brief.md): scope and technical findings.
-- [Design](docs/product/design.md): design rules and tokens.
+- [Design](docs/product/design.md): design rules, tokens, their mapping to Material 3 roles and the
+  deviations from Material 3. In UI code, read colors, shapes and type from `MaterialTheme`, not
+  from hex values.
 
 ## Project layout
 

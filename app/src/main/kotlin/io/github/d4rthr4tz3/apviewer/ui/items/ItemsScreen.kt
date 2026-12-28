@@ -48,6 +48,7 @@ import io.github.d4rthr4tz3.apviewer.protocol.model.ItemFlags
 import io.github.d4rthr4tz3.apviewer.protocol.model.NetworkItem
 import io.github.d4rthr4tz3.apviewer.protocol.session.ReceivedItem
 import io.github.d4rthr4tz3.apviewer.protocol.store.ItemClass
+import io.github.d4rthr4tz3.apviewer.ui.components.ApSelect
 import io.github.d4rthr4tz3.apviewer.ui.feed.ItemFilterButton
 import io.github.d4rthr4tz3.apviewer.ui.feed.itemClassStyle
 import io.github.d4rthr4tz3.apviewer.ui.formatClock
@@ -115,7 +116,7 @@ fun ItemsList(
                     state.rows.size,
                 ),
                 style = MaterialTheme.typography.bodySmall,
-                color = ApColors.TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = pluralStringResource(
@@ -124,10 +125,10 @@ fun ItemsList(
                     state.newCount,
                 ),
                 style = MaterialTheme.typography.bodySmall,
-                color = ApColors.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
-        HorizontalDivider(color = ApColors.Divider)
+        HorizontalDivider()
         if (visible.isEmpty()) {
             Box(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(24.dp),
@@ -152,7 +153,7 @@ fun ItemsList(
                 LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     items(visible, key = { it.item.index }) { row ->
                         ItemListRow(row = row)
-                        HorizontalDivider(color = ApColors.Divider)
+                        HorizontalDivider()
                     }
                 }
             }
@@ -168,67 +169,30 @@ private fun ItemSlotPicker(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    Box(modifier = modifier) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(40.dp)
-                .background(ApColors.Surface, MaterialTheme.shapes.small)
-                .border(1.dp, ApColors.InputBorder, MaterialTheme.shapes.small)
-                .clickable(role = Role.DropdownList, enabled = slotNames.size > 1) {
-                    expanded = true
+    ApSelect(
+        selectedLabel = selected.orEmpty(),
+        options = slotNames,
+        onSelect = onSelect,
+        optionContent = { name ->
+            val newCount = newCounts[name] ?: 0
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(name)
+                if (newCount > 0) {
+                    Text(
+                        text = stringResource(R.string.new_count, newCount),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
-                .padding(start = 10.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = selected.orEmpty(),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium,
-                color = ApColors.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (slotNames.size > 1) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_drop_down),
-                    contentDescription = null,
-                    tint = ApColors.TextSecondary,
-                )
             }
-        }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            containerColor = ApColors.Surface,
-        ) {
-            slotNames.forEach { name ->
-                val newCount = newCounts[name] ?: 0
-                DropdownMenuItem(
-                    text = {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(name, color = ApColors.TextPrimary)
-                            if (newCount > 0) {
-                                Text(
-                                    text = stringResource(R.string.new_count, newCount),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = ApColors.TextSecondary,
-                                )
-                            }
-                        }
-                    },
-                    onClick = {
-                        onSelect(name)
-                        expanded = false
-                    },
-                )
-            }
-        }
-    }
+        },
+        modifier = modifier,
+        // With a single slot there is nothing to choose.
+        enabled = slotNames.size > 1,
+    )
 }
 
 @Composable
@@ -243,10 +207,12 @@ private fun ItemListRow(row: ItemRow) {
             ),
         ) { append(sender) }
     }
+    val background = MaterialTheme.colorScheme.background
+    val rowColor = if (row.isNew) ContentColors.HighlightForMe else background
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(if (row.isNew) ContentColors.HighlightForMe else ApColors.Background)
+            .background(rowColor)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {

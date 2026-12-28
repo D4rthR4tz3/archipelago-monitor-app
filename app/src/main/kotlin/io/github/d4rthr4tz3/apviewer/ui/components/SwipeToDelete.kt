@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -48,6 +49,7 @@ fun SwipeToDelete(
     var offset by remember { mutableFloatStateOf(0f) }
     var width by remember { mutableIntStateOf(0) }
     val armed = width > 0 && -offset >= width * DELETE_THRESHOLD
+    val scheme = MaterialTheme.colorScheme
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -65,7 +67,7 @@ fun SwipeToDelete(
             Row(
                 modifier = Modifier
                     .matchParentSize()
-                    .background(if (armed) ApColors.Error else ApColors.ErrorBorder)
+                    .background(if (armed) scheme.error else scheme.errorContainer)
                     .padding(end = 24.dp),
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
@@ -73,14 +75,14 @@ fun SwipeToDelete(
                 Icon(
                     painter = painterResource(R.drawable.ic_delete),
                     contentDescription = null,
-                    tint = if (armed) ApColors.Background else ApColors.Error,
+                    tint = if (armed) scheme.background else scheme.error,
                 )
             }
         }
         Box(
             modifier = Modifier
                 .offset { IntOffset(offset.roundToInt(), 0) }
-                .background(ApColors.Background)
+                .background(MaterialTheme.colorScheme.background)
                 .draggable(
                     orientation = Orientation.Horizontal,
                     state = rememberDraggableState { delta ->

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +51,7 @@ import io.github.d4rthr4tz3.apviewer.protocol.monitor.FeedEntry
 import io.github.d4rthr4tz3.apviewer.protocol.session.MultiworldStatus
 import io.github.d4rthr4tz3.apviewer.ui.components.ApIconButton
 import io.github.d4rthr4tz3.apviewer.ui.components.ApSwitch
+import io.github.d4rthr4tz3.apviewer.ui.components.PanelCard
 import io.github.d4rthr4tz3.apviewer.ui.components.PrimaryButton
 import io.github.d4rthr4tz3.apviewer.ui.components.ScreenHeader
 import io.github.d4rthr4tz3.apviewer.ui.components.SectionTitle
@@ -114,7 +117,7 @@ fun OverviewScreen(
                 )
                 LazyColumn(contentPadding = PaddingValues(bottom = 104.dp)) {
                     items(state.rows, key = { it.id }) { row ->
-                        HorizontalDivider(color = ApColors.Divider)
+                        HorizontalDivider()
                         SwipeToDelete(
                             deleteLabel = stringResource(R.string.action_remove),
                             onDelete = { removing = row.id },
@@ -122,19 +125,35 @@ fun OverviewScreen(
                             MultiworldListItem(row = row, onClick = { onOpenFeed(row.id) })
                         }
                     }
-                    item { HorizontalDivider(color = ApColors.Divider) }
+                    item { HorizontalDivider() }
                 }
             }
         }
         if (state.rows.isNotEmpty()) {
-            PrimaryButton(
-                text = stringResource(R.string.overview_add),
+            ExtendedFloatingActionButton(
                 onClick = onAddMultiworld,
-                icon = R.drawable.ic_add,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(end = 16.dp, bottom = 24.dp)
-                    .height(56.dp),
+                    .padding(end = 16.dp, bottom = 24.dp),
+                shape = MaterialTheme.shapes.small,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+                // Surfaces are flat in this design; the light fill sets the button apart.
+                elevation = FloatingActionButtonDefaults.elevation(
+                    defaultElevation = 0.dp,
+                    pressedElevation = 0.dp,
+                    focusedElevation = 0.dp,
+                    hoveredElevation = 0.dp,
+                ),
+                icon = {
+                    Icon(painter = painterResource(R.drawable.ic_add), contentDescription = null)
+                },
+                text = {
+                    Text(
+                        text = stringResource(R.string.overview_add),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                },
             )
         }
     }
@@ -167,12 +186,12 @@ private fun EmptyOverview(onAddMultiworld: () -> Unit, modifier: Modifier = Modi
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.SemiBold,
-            color = ApColors.TextPrimary,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             text = stringResource(R.string.overview_empty_text),
             style = MaterialTheme.typography.bodyLarge,
-            color = ApColors.TextSecondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         PrimaryButton(
             text = stringResource(R.string.overview_empty_add),
@@ -202,46 +221,55 @@ private fun ConnectionsCard(state: OverviewState, onCheckedChange: (Boolean) -> 
             onDismiss = { confirmOff = false },
         )
     }
-    Row(
+    val scheme = MaterialTheme.colorScheme
+    PanelCard(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp)
-            .background(ApColors.Surface, MaterialTheme.shapes.medium)
-            .toggleable(
-                value = state.connectionsEnabled,
-                // Without a network the switch changes nothing anyone could notice.
-                enabled = state.online,
-                role = Role.Switch,
-                onValueChange = onChange,
-            )
-            .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
     ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = stringResource(R.string.overview_connections),
-                style = MaterialTheme.typography.labelLarge,
-                color = if (state.online) ApColors.TextPrimary else ApColors.TextTertiary,
-            )
-            Text(
-                text = if (state.online) {
-                    stringResource(
-                        R.string.overview_active_slots,
-                        state.connectedSlots,
-                        state.totalSlots,
-                    )
-                } else {
-                    stringResource(R.string.overview_offline)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = if (state.online) ApColors.TextSecondary else ApColors.Warning,
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = state.connectionsEnabled,
+                    // Without a network the switch changes nothing anyone could notice.
+                    enabled = state.online,
+                    role = Role.Switch,
+                    onValueChange = onChange,
+                )
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.overview_connections),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (state.online) scheme.onSurface else ApColors.TextTertiary,
+                )
+                Text(
+                    text = if (state.online) {
+                        stringResource(
+                            R.string.overview_active_slots,
+                            state.connectedSlots,
+                            state.totalSlots,
+                        )
+                    } else {
+                        stringResource(R.string.overview_offline)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (state.online) scheme.onSurfaceVariant else ApColors.Warning,
+                )
+            }
+            // The row is the toggle; the switch only shows the state.
+            ApSwitch(
+                checked = state.connectionsEnabled,
+                onCheckedChange = null,
+                enabled = state.online,
             )
         }
-        ApSwitch(
-            checked = state.connectionsEnabled,
-            onCheckedChange = onChange,
-            enabled = state.online,
-        )
     }
 }
 
@@ -250,9 +278,9 @@ private fun MultiworldListItem(row: MultiworldRow, onClick: () -> Unit) {
     val disconnected = row.status == MultiworldStatus.Disconnected
     val statusColor = when (row.status) {
         is MultiworldStatus.Reconnecting, MultiworldStatus.Offline -> ApColors.Warning
-        is MultiworldStatus.Failed -> ApColors.Error
+        is MultiworldStatus.Failed -> MaterialTheme.colorScheme.error
         MultiworldStatus.Disconnected -> ApColors.TextTertiary
-        else -> ApColors.TextSecondary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
     val detail = statusDetail(row.status) ?: row.latestForMe
         ?.takeUnless { disconnected }
@@ -288,13 +316,14 @@ private fun MultiworldSummary(
     detail: String?,
     modifier: Modifier = Modifier,
 ) {
+    val scheme = MaterialTheme.colorScheme
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 text = row.name,
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
-                color = if (disconnected) ApColors.TextSecondary else ApColors.TextPrimary,
+                color = if (disconnected) scheme.onSurfaceVariant else scheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -302,7 +331,7 @@ private fun MultiworldSummary(
                 Text(
                     text = pluralStringResource(R.plurals.overview_unread, row.unread, row.unread),
                     style = MaterialTheme.typography.labelMedium,
-                    color = ApColors.TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }
@@ -317,7 +346,7 @@ private fun MultiworldSummary(
                 },
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
-                color = if (disconnected) ApColors.TextTertiary else ApColors.TextSecondary,
+                color = if (disconnected) ApColors.TextTertiary else scheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
