@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,8 +40,6 @@ import io.github.d4rthr4tz3.apviewer.ui.theme.ContentColors
 import io.github.d4rthr4tz3.apviewer.ui.theme.FeedMonoStyle
 import io.github.d4rthr4tz3.apviewer.ui.theme.GeistMono
 
-private val RowShape = RoundedCornerShape(6.dp)
-
 /** Color and weight of an item name of [itemClass]. */
 data class ItemClassStyle(val color: Color, val weight: FontWeight)
 
@@ -70,7 +67,7 @@ fun ClassicFeedRow(entry: FeedEntry, modifier: Modifier = Modifier) {
         text = entry.toAnnotatedString(),
         modifier = modifier
             .fillMaxWidth()
-            .background(entry.message.background(), RowShape)
+            .background(entry.message.background(), MaterialTheme.shapes.extraSmall)
             .padding(horizontal = 8.dp, vertical = 6.dp),
         style = FeedMonoStyle,
     )
@@ -87,7 +84,7 @@ fun StructuredFeedRow(entry: FeedEntry, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(message.background(), RowShape)
+            .background(message.background(), MaterialTheme.shapes.extraSmall)
             .padding(8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -110,7 +107,7 @@ fun StructuredFeedRow(entry: FeedEntry, modifier: Modifier = Modifier) {
                     modifier = Modifier
                         .padding(top = if (hint.location != null) 9.dp else 0.dp)
                         .size(20.dp),
-                    tint = ApColors.TextSecondary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -192,6 +189,7 @@ private fun DetailLine(text: AnnotatedString) {
     )
 }
 
+@Composable
 private fun FeedEntry.toAnnotatedString(): AnnotatedString = buildAnnotatedString {
     if (receivedAtMillis > 0) {
         withStyle(SpanStyle(color = ApColors.TextTertiary)) {
@@ -202,8 +200,10 @@ private fun FeedEntry.toAnnotatedString(): AnnotatedString = buildAnnotatedStrin
     append(message.segments.toAnnotatedString(baseColor(message)))
 }
 
-private fun baseColor(message: FeedMessage): Color =
-    if (message.isChat()) ApColors.TextPrimary else ApColors.TextSecondary
+@Composable
+private fun baseColor(message: FeedMessage): Color = with(MaterialTheme.colorScheme) {
+    if (message.isChat()) onSurface else onSurfaceVariant
+}
 
 private fun List<MessageSegment>.toAnnotatedString(baseColor: Color): AnnotatedString =
     buildAnnotatedString {

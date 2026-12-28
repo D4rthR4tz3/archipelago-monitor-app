@@ -47,8 +47,10 @@ import io.github.d4rthr4tz3.apviewer.protocol.session.ProbeResult
 import io.github.d4rthr4tz3.apviewer.protocol.session.RoomPlayer
 import io.github.d4rthr4tz3.apviewer.protocol.store.SavedMultiworld
 import io.github.d4rthr4tz3.apviewer.ui.components.ApIconButton
+import io.github.d4rthr4tz3.apviewer.ui.components.ApSelect
 import io.github.d4rthr4tz3.apviewer.ui.components.ApTextField
 import io.github.d4rthr4tz3.apviewer.ui.components.LabeledTextField
+import io.github.d4rthr4tz3.apviewer.ui.components.PanelCard
 import io.github.d4rthr4tz3.apviewer.ui.components.PlainButton
 import io.github.d4rthr4tz3.apviewer.ui.components.PrimaryButton
 import io.github.d4rthr4tz3.apviewer.ui.components.ScreenHeader
@@ -107,7 +109,7 @@ fun MultiworldEditScreen(
                 onEdit = viewModel::edit,
                 onProbe = viewModel::runProbe,
             )
-            HorizontalDivider(color = ApColors.Divider)
+            HorizontalDivider()
             OwnSlotsSection(
                 draft = current,
                 status = status,
@@ -118,16 +120,16 @@ fun MultiworldEditScreen(
             val ownNames = current.slots.map { it.name }.toSet()
             val others = players.filter { it.name !in ownNames }
             if (others.isNotEmpty()) {
-                HorizontalDivider(color = ApColors.Divider)
+                HorizontalDivider()
                 OtherSlotsSection(players = others, onAdd = viewModel::addSlot)
             }
-            HorizontalDivider(color = ApColors.Divider)
+            HorizontalDivider()
             BehaviorSection(draft = current, onEdit = viewModel::edit)
             if (!viewModel.isNew) {
                 PlainButton(
                     text = stringResource(R.string.edit_remove),
                     onClick = { confirmRemove = true },
-                    color = ApColors.Error,
+                    color = MaterialTheme.colorScheme.error,
                     modifier = Modifier.padding(
                         start = 16.dp,
                         end = 16.dp,
@@ -171,41 +173,45 @@ fun MultiworldEditScreen(
 /** Current connection state with a button to connect or reconnect right away. */
 @Composable
 private fun LiveStatusCard(status: MultiworldStatus, onConnect: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 8.dp)
-            .background(ApColors.Surface, MaterialTheme.shapes.medium)
-            .padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = statusLabel(status),
-                style = MaterialTheme.typography.labelLarge,
-                color = when (status) {
-                    is MultiworldStatus.Failed -> ApColors.Error
-                    is MultiworldStatus.Reconnecting, MultiworldStatus.Offline -> ApColors.Warning
-                    else -> ApColors.TextPrimary
-                },
-            )
-            statusDetail(status)?.let { detail ->
+    PanelCard(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp)) {
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 12.dp, top = 12.dp, bottom = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 Text(
-                    text = detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ApColors.TextSecondary,
+                    text = statusLabel(status),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = when (status) {
+                        is MultiworldStatus.Failed -> MaterialTheme.colorScheme.error
+
+                        is MultiworldStatus.Reconnecting, MultiworldStatus.Offline ->
+                            ApColors.Warning
+
+                        else -> MaterialTheme.colorScheme.onSurface
+                    },
                 )
+                statusDetail(status)?.let { detail ->
+                    Text(
+                        text = detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-        }
-        val action = when (status) {
-            MultiworldStatus.Connecting, MultiworldStatus.Offline -> null
-            MultiworldStatus.Disconnected, is MultiworldStatus.Failed -> R.string.action_connect
-            is MultiworldStatus.Reconnecting -> R.string.action_connect_now
-            is MultiworldStatus.Connected -> R.string.action_reconnect
-        }
-        if (action != null) {
-            SecondaryButton(text = stringResource(action), onClick = onConnect)
+            val action = when (status) {
+                MultiworldStatus.Connecting, MultiworldStatus.Offline -> null
+                MultiworldStatus.Disconnected, is MultiworldStatus.Failed -> R.string.action_connect
+                is MultiworldStatus.Reconnecting -> R.string.action_connect_now
+                is MultiworldStatus.Connected -> R.string.action_reconnect
+            }
+            if (action != null) {
+                SecondaryButton(text = stringResource(action), onClick = onConnect)
+            }
         }
     }
 }
@@ -270,7 +276,7 @@ private fun ConnectionSection(
                         if (showPassword) R.string.password_hide else R.string.password_show,
                     ),
                     onClick = { showPassword = !showPassword },
-                    tint = ApColors.TextSecondary,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             },
         )
@@ -300,35 +306,38 @@ private fun ProbeCard(probe: ProbeState, enabled: Boolean, onProbe: () -> Unit) 
         null -> null
     }
     val failed = result is ProbeResult.Unreachable
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(ApColors.Surface, MaterialTheme.shapes.medium)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall,
-                color = if (failed) ApColors.Error else ApColors.TextPrimary,
-            )
-            if (detail != null) {
+    val scheme = MaterialTheme.colorScheme
+    PanelCard(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
                 Text(
-                    text = detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ApColors.TextSecondary,
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = if (failed) scheme.error else scheme.onSurface,
                 )
+                if (detail != null) {
+                    Text(
+                        text = detail,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = scheme.onSurfaceVariant,
+                    )
+                }
             }
+            SecondaryButton(
+                text = stringResource(
+                    if (probe == ProbeState.Idle) R.string.probe_test else R.string.probe_retest,
+                ),
+                onClick = onProbe,
+                enabled = enabled && probe != ProbeState.Checking,
+            )
         }
-        SecondaryButton(
-            text = stringResource(
-                if (probe == ProbeState.Idle) R.string.probe_test else R.string.probe_retest,
-            ),
-            onClick = onProbe,
-            enabled = enabled && probe != ProbeState.Checking,
-        )
     }
 }
 
@@ -346,7 +355,7 @@ private fun OwnSlotsSection(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
         )
         draft.slots.forEachIndexed { index, slot ->
-            if (index > 0) HorizontalDivider(color = ApColors.Divider)
+            if (index > 0) HorizontalDivider()
             val game = players.firstOrNull { it.name == slot.name }?.game
             val state = if (status is MultiworldStatus.Connected) statusLabel(status) else null
             ListRow(
@@ -355,7 +364,7 @@ private fun OwnSlotsSection(
                 onClick = { onOpenSlot(index) },
             )
         }
-        if (draft.slots.isNotEmpty()) HorizontalDivider(color = ApColors.Divider)
+        if (draft.slots.isNotEmpty()) HorizontalDivider()
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -368,12 +377,12 @@ private fun OwnSlotsSection(
             Icon(
                 painter = painterResource(R.drawable.ic_add),
                 contentDescription = null,
-                tint = ApColors.TextPrimary,
+                tint = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = stringResource(R.string.edit_add_slot),
                 style = MaterialTheme.typography.labelLarge,
-                color = ApColors.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }
@@ -392,13 +401,13 @@ private fun ListRow(title: String, subtitle: String?, onClick: () -> Unit) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelLarge,
-                color = ApColors.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             if (subtitle != null) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = ApColors.TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -441,7 +450,7 @@ private fun OtherSlotsSection(players: List<RoomPlayer>, onAdd: (String) -> Unit
         )
         Column {
             shown.forEachIndexed { index, player ->
-                if (index > 0) HorizontalDivider(color = ApColors.Divider)
+                if (index > 0) HorizontalDivider()
                 Row(
                     modifier = Modifier.padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -453,7 +462,7 @@ private fun OtherSlotsSection(players: List<RoomPlayer>, onAdd: (String) -> Unit
                         Text(
                             text = player.name,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = ApColors.TextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                         player.game?.let {
                             Text(
@@ -515,7 +524,7 @@ private fun BehaviorSection(
                 text = stringResource(R.string.edit_retention),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.labelLarge,
-                color = ApColors.TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             RetentionPicker(
                 days = draft.feedRetentionDays,
@@ -527,46 +536,13 @@ private fun BehaviorSection(
 
 @Composable
 private fun RetentionPicker(days: Int, onSelect: (Int) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        Row(
-            modifier = Modifier
-                .width(132.dp)
-                .height(40.dp)
-                .background(ApColors.Surface, MaterialTheme.shapes.small)
-                .border(1.dp, ApColors.InputBorder, MaterialTheme.shapes.small)
-                .clickable(role = Role.DropdownList) { expanded = true }
-                .padding(start = 10.dp, end = 2.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = retentionLabel(days),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium,
-                color = ApColors.TextPrimary,
-            )
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_drop_down),
-                contentDescription = null,
-                tint = ApColors.TextSecondary,
-            )
-        }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            containerColor = ApColors.Surface,
-        ) {
-            RETENTION_OPTIONS.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(retentionLabel(option), color = ApColors.TextPrimary) },
-                    onClick = {
-                        onSelect(option)
-                        expanded = false
-                    },
-                )
-            }
-        }
-    }
+    ApSelect(
+        selectedLabel = retentionLabel(days),
+        options = RETENTION_OPTIONS,
+        onSelect = onSelect,
+        optionContent = { Text(retentionLabel(it)) },
+        modifier = Modifier.width(132.dp),
+    )
 }
 
 @Composable
@@ -581,7 +557,6 @@ private fun AddSlotDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = ApColors.Surface,
         title = { Text(stringResource(R.string.edit_add_slot)) },
         text = {
             LabeledTextField(
@@ -591,11 +566,13 @@ private fun AddSlotDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
                 monospace = true,
             )
         },
+        // Dialog actions are text buttons.
         confirmButton = {
-            PrimaryButton(
+            PlainButton(
                 text = stringResource(R.string.action_add),
                 onClick = { onAdd(name) },
                 enabled = name.isNotBlank(),
+                color = MaterialTheme.colorScheme.onSurface,
             )
         },
         dismissButton = {
@@ -615,11 +592,14 @@ fun ConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = ApColors.Surface,
         title = { Text(title) },
-        text = { Text(text, color = ApColors.TextSecondary) },
+        text = { Text(text) },
         confirmButton = {
-            PlainButton(text = confirm, onClick = onConfirm, color = ApColors.Error)
+            PlainButton(
+                text = confirm,
+                onClick = onConfirm,
+                color = MaterialTheme.colorScheme.error,
+            )
         },
         dismissButton = {
             PlainButton(text = stringResource(R.string.action_cancel), onClick = onDismiss)

@@ -48,6 +48,7 @@ import io.github.d4rthr4tz3.apviewer.protocol.model.ItemFlags
 import io.github.d4rthr4tz3.apviewer.protocol.session.MultiworldHint
 import io.github.d4rthr4tz3.apviewer.protocol.session.SlotHint
 import io.github.d4rthr4tz3.apviewer.protocol.store.ItemClass
+import io.github.d4rthr4tz3.apviewer.ui.components.ApSelect
 import io.github.d4rthr4tz3.apviewer.ui.components.SegmentedControl
 import io.github.d4rthr4tz3.apviewer.ui.feed.itemClassStyle
 import io.github.d4rthr4tz3.apviewer.ui.theme.ApColors
@@ -95,7 +96,7 @@ fun HintsList(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        HorizontalDivider(color = ApColors.Divider)
+        HorizontalDivider()
         if (state.visible.isEmpty()) {
             Box(
                 modifier = Modifier.weight(1f).fillMaxWidth().padding(24.dp),
@@ -116,7 +117,7 @@ fun HintsList(
                 LazyColumn(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     items(state.visible, key = { it.key }) { hint ->
                         HintRow(hint = hint)
-                        HorizontalDivider(color = ApColors.Divider)
+                        HorizontalDivider()
                     }
                 }
             }
@@ -134,49 +135,14 @@ private fun HintSlotPicker(
     onSelect: (String?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var expanded by remember { mutableStateOf(false) }
     val allSlots = stringResource(R.string.hints_all_slots)
-    Box(modifier = modifier) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(40.dp)
-                .background(ApColors.Surface, MaterialTheme.shapes.small)
-                .border(1.dp, ApColors.InputBorder, MaterialTheme.shapes.small)
-                .clickable(role = Role.DropdownList) { expanded = true }
-                .padding(start = 10.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = selected ?: allSlots,
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodyMedium,
-                color = ApColors.TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Icon(
-                painter = painterResource(R.drawable.ic_arrow_drop_down),
-                contentDescription = null,
-                tint = ApColors.TextSecondary,
-            )
-        }
-        DropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            containerColor = ApColors.Surface,
-        ) {
-            (listOf<String?>(null) + slotNames).forEach { name ->
-                DropdownMenuItem(
-                    text = { Text(name ?: allSlots, color = ApColors.TextPrimary) },
-                    onClick = {
-                        onSelect(name)
-                        expanded = false
-                    },
-                )
-            }
-        }
-    }
+    ApSelect(
+        selectedLabel = selected ?: allSlots,
+        options = listOf<String?>(null) + slotNames,
+        onSelect = onSelect,
+        optionContent = { Text(it ?: allSlots) },
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -281,7 +247,7 @@ fun HintsTable(
                     )
                 }
             }
-            HorizontalDivider(color = ApColors.InputBorder)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
             if (state.table.isEmpty()) {
                 Text(
                     text = stringResource(
@@ -295,7 +261,7 @@ fun HintsTable(
             LazyColumn(contentPadding = PaddingValues(bottom = 8.dp)) {
                 items(state.table, key = { it.key }) { hint ->
                     TableRow(hint)
-                    HorizontalDivider(color = ApColors.Divider)
+                    HorizontalDivider()
                 }
             }
         }
@@ -340,14 +306,14 @@ private fun RowScope.HeaderCell(column: HintColumn, sorted: Boolean, onClick: ()
             text = label,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = FontWeight.Medium,
-            color = if (sorted) ApColors.TextPrimary else ApColors.TextTertiary,
+            color = if (sorted) MaterialTheme.colorScheme.onSurface else ApColors.TextTertiary,
             maxLines = 1,
         )
         if (sorted) {
             Icon(
                 painter = painterResource(R.drawable.ic_arrow_downward),
                 contentDescription = null,
-                tint = ApColors.TextPrimary,
+                tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(16.dp),
             )
         }
