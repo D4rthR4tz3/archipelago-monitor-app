@@ -1,3 +1,19 @@
+buildscript {
+    dependencies {
+        // The Android Gradle plugin pulls in vulnerable versions of these libraries.
+        constraints {
+            classpath(libs.bouncycastle.bcpkix)
+            classpath(libs.bouncycastle.bcprov)
+            classpath(libs.bouncycastle.bcutil)
+            classpath(libs.commons.lang3)
+            classpath(libs.guava)
+            classpath(libs.httpclient)
+            classpath(libs.jdom2)
+            classpath(libs.jose4j)
+        }
+    }
+}
+
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.androidx.room) apply false

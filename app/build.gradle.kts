@@ -53,4 +53,15 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
+
+    // Lint and KSP pull in vulnerable versions of these libraries.
+    constraints {
+        add("androidLintTool", libs.bouncycastle.bcpkix)
+        add("androidLintTool", libs.bouncycastle.bcprov)
+        add("androidLintTool", libs.bouncycastle.bcutil)
+        add("androidLintTool", libs.commons.lang3)
+        add("androidLintTool", libs.guava)
+        add("androidLintTool", libs.httpclient)
+        ksp(libs.guava)
+    }
 }
