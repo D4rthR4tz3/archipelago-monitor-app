@@ -15,6 +15,15 @@ junit = "6.1.3"
 spotless = "8.10.4"
 ktlint = "1.8.0"
 
+# Patched versions of transitive build tool dependencies (AGP, lint, KSP), enforced
+# through dependency constraints to resolve security advisories.
+bouncycastle = "1.87"
+commons-lang3 = "3.22.0"
+guava = "33.8.0-jre"
+httpclient = "4.5.14"
+jdom2 = "2.0.6.1"
+jose4j = "0.9.7"
+
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
@@ -38,6 +47,15 @@ compose-material3 = { module = "androidx.compose.material3:material3" }
 compose-ui = { module = "androidx.compose.ui:ui" }
 compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
+
+bouncycastle-bcpkix = { module = "org.bouncycastle:bcpkix-jdk18on", version.ref = "bouncycastle" }
+bouncycastle-bcprov = { module = "org.bouncycastle:bcprov-jdk18on", version.ref = "bouncycastle" }
+bouncycastle-bcutil = { module = "org.bouncycastle:bcutil-jdk18on", version.ref = "bouncycastle" }
+commons-lang3 = { module = "org.apache.commons:commons-lang3", version.ref = "commons-lang3" }
+guava = { module = "com.google.guava:guava", version.ref = "guava" }
+httpclient = { module = "org.apache.httpcomponents:httpclient", version.ref = "httpclient" }
+jdom2 = { module = "org.jdom:jdom2", version.ref = "jdom2" }
+jose4j = { module = "org.bitbucket.b_c:jose4j", version.ref = "jose4j" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
